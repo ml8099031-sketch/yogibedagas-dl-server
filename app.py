@@ -1,3 +1,4 @@
+
 import re
 import requests
 from fastapi import FastAPI, Query
@@ -25,9 +26,11 @@ def threads_media(url):
     r = requests.get(url, headers=UA, timeout=20)
     html = r.text
     links = []
-    for m in re.findall(r'property="og:video" content="([^"]+)"', html):
+    for m in re.findall(r'property="og:video(?::url)?" content="([^"]+)"', html):
         links.append({"url": m.replace("&amp;", "&"), "label": "Download Video"})
-    for m in re.findall(r'"video_url":"([^"]+)"', html):
+    for m in re.findall(r'content="([^"]+)" property="og:video(?::url)?"', html):
+        links.append({"url": m.replace("&amp;", "&"), "label": "Download Video"})
+    for m in re.findall(r'"(?:video_url|url)":"(https:[^"]+?\.mp4[^"]*)"', html):
         u = m.encode().decode("unicode_escape").replace("\\/", "/")
         if u.startswith("http"):
             links.append({"url": u, "label": "Download Video"})
